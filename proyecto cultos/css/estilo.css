@@ -1,0 +1,760 @@
+:root {
+  --bg: #0b0b0d;
+  --card: #0f1113;
+  --accent: #9b6cff;
+  --muted: #9aa0a6;
+  --glass: rgba(255, 255, 255, 0.03);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, system-ui, Segoe UI, Roboto, Arial;
+  background: var(--bg);
+  color: #e6e7e8;
+  overflow: hidden;
+}
+
+/* Barra de herramientas */
+.toolbar {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+}
+
+button.btn {
+  background: linear-gradient(180deg, #202026, #141417);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s;
+  font-size: 14px;
+}
+
+button.btn:hover {
+  background: linear-gradient(180deg, #2a2a32, #1a1a1f);
+}
+
+/* Contador */
+.counter {
+  position: fixed;
+  right: 16px;
+  top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(4px);
+}
+
+/* Contenedor principal */
+.strip {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  padding: 70px 16px 16px 16px;
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* Las columnas se definen con JS dinámicamente */
+.strip.grid-1 { grid-template-columns: 1fr; }
+.strip.grid-2 { grid-template-columns: 1fr 1fr; }
+.strip.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.strip.grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.strip.grid-5 { grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
+.strip.grid-6 { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; }
+
+/* Tarjetas */
+.card {
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(155, 108, 255, 0.15);
+}
+
+.card-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Hero - imagen (40% de la tarjeta) */
+.hero {
+  flex: 0 0 50%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #141417;
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+
+.hero .placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  color: #555;
+}
+
+/* Degradado más suave y largo para unión perfecta */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  background: linear-gradient(180deg, 
+    rgba(15, 17, 19, 0) 20%, 
+    rgba(15, 17, 19, 0.3) 40%,
+    rgba(15, 17, 19, 0.7) 60%,
+    rgba(15, 17, 19, 0.95) 85%,
+    rgba(15, 17, 19, 1) 100%
+  );
+  pointer-events: none;
+}
+
+/* Meta - datos (60% de la tarjeta) */
+.meta {
+  flex: 1;
+  padding: 4px 14px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: var(--card);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.name {
+  font-size: clamp(0.9rem, 1.4vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin: 0 0 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.concept {
+  color: var(--muted);
+  font-size: clamp(0.6rem, 0.8vw, 0.8rem);
+  margin: 0 0 6px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Fila 1: Características principales (FOR, REF, VOL, INT) */
+.stats-main {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.stat-main {
+  background: var(--glass);
+  padding: 4px 2px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: clamp(0.5rem, 0.6vw, 0.65rem);
+}
+
+.stat-main b {
+  display: block;
+  font-size: clamp(0.8rem, 1vw, 1rem);
+}
+
+.stat-main small {
+  font-size: clamp(0.4rem, 0.45vw, 0.55rem);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+
+/* Fila 2: Características calculadas (AGU, ENT, DEF) */
+.stats-calc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+
+.stat-calc {
+  background: rgba(155, 108, 255, 0.08);
+  padding: 4px 2px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: clamp(0.5rem, 0.6vw, 0.65rem);
+  border: 1px solid rgba(155, 108, 255, 0.1);
+}
+
+.stat-calc b {
+  display: block;
+  font-size: clamp(0.8rem, 1vw, 1rem);
+  color: var(--accent);
+}
+
+.stat-calc small {
+  font-size: clamp(0.4rem, 0.45vw, 0.55rem);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+
+/* Fila 3: Habilidades - ocupan el espacio restante */
+.skills-wrapper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.skills-label {
+  font-size: clamp(0.45rem, 0.5vw, 0.55rem);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 3px;
+  flex-shrink: 0;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex: 1;
+  align-content: flex-start;
+  overflow-y: auto;
+  padding: 2px 0;
+}
+
+.skills::-webkit-scrollbar {
+  width: 3px;
+}
+.skills::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 2px;
+}
+.skills::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.skill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--glass);
+  padding: 2px 6px 2px 3px;
+  border-radius: 3px;
+  font-size: clamp(0.45rem, 0.5vw, 0.55rem);
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  height: fit-content;
+}
+
+.skill .icon {
+  font-size: clamp(0.5rem, 0.6vw, 0.65rem);
+  line-height: 1;
+}
+
+.skill .sname {
+  color: #c0c4cc;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skill .sval {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: clamp(0.5rem, 0.6vw, 0.65rem);
+  min-width: 12px;
+  text-align: center;
+}
+
+/* Botón eliminar */
+.delete {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.25s, background 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card:hover .delete {
+  opacity: 1;
+}
+
+.delete:hover {
+  background: rgba(200, 50, 50, 0.7);
+}
+
+/* Animación */
+.fade-in {
+  animation: appear 0.4s ease forwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Créditos */
+.credits {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  z-index: 50;
+  opacity: 0.5;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 80;
+  padding: 20px;
+  backdrop-filter: blur(6px);
+}
+
+.modal.show {
+  display: flex;
+}
+
+.form {
+  background: #0e0f11;
+  padding: 20px;
+  border-radius: 12px;
+  min-width: 320px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.form::-webkit-scrollbar {
+  width: 4px;
+}
+.form::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.form-row input[type=text],
+.form-row input[type=number],
+.form-row textarea {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0b0b0d;
+  color: #fff;
+  font-size: 14px;
+}
+
+.form-row input:focus,
+.form-row textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.small {
+  padding: 8px;
+  border-radius: 6px;
+  width: 100%;
+  background: #0b0b0d;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.small:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+label {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.img-preview {
+  height: 120px;
+  background: #0b0b0d;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.img-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+input[type="file"] {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+/* Habilidades en el modal */
+.btn-add-skill {
+  background: var(--glass);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+
+.btn-add-skill:hover {
+  background: rgba(155, 108, 255, 0.1);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.skill-item {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: var(--glass);
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.skill-item select,
+.skill-item input {
+  background: #0b0b0d;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #fff;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.skill-item select {
+  width: 45px;
+}
+
+.skill-item input[type="text"] {
+  flex: 1;
+  min-width: 80px;
+}
+
+.skill-item input[type="number"] {
+  width: 40px;
+}
+
+.skill-item .remove-skill {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+.skills-list {
+  max-height: 150px;
+  overflow-y: auto;
+  margin: 6px 0;
+}
+
+.skills-list::-webkit-scrollbar {
+  width: 3px;
+}
+.skills-list::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* Responsive: móvil */
+@media (max-width: 700px) {
+  .strip {
+    padding: 60px 8px 8px 8px;
+    gap: 8px;
+    grid-template-columns: 1fr !important;
+    overflow-y: auto;
+    height: 100vh;
+  }
+  .strip::-webkit-scrollbar {
+    width: 4px;
+  }
+  .strip::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 4px;
+  }
+  .card {
+    min-height: 50vh;
+    max-height: 70vh;
+  }
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .toolbar {
+    left: 8px;
+    top: 8px;
+  }
+  .toolbar button.btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .counter {
+    right: 8px;
+    top: 8px;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  .skill .sname {
+    max-width: 30px;
+  }
+  .name {
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+  }
+  .hero {
+    flex: 0 0 35%;
+  }
+}
+
+/* ============================================ */
+/* ZONA DE HABILIDADES EN LA TARJETA (AGRANDADA) */
+/* ============================================ */
+
+/* Contenedor de habilidades - ocupa todo el espacio */
+.skills-wrapper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+/* Etiqueta "Habilidades" */
+.skills-label {
+  font-size: clamp(0.5rem, 0.6vw, 0.65rem);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+/* Contenedor de las habilidades (las burbujas) */
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  align-content: flex-start;
+  overflow-y: auto;
+  padding: 4px 2px;
+  min-height: 60px;
+}
+
+/* Scrollbar de habilidades */
+.skills::-webkit-scrollbar {
+  width: 4px;
+}
+.skills::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 3px;
+}
+.skills::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Cada habilidad individual (burbuja) */
+.skill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--glass);
+  padding: 5px 12px 5px 8px;
+  border-radius: 6px;
+  font-size: clamp(0.6rem, 0.7vw, 0.8rem);
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  height: fit-content;
+  transition: background 0.2s;
+}
+
+.skill:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Icono de la habilidad */
+.skill .icon {
+  font-size: clamp(0.7rem, 0.85vw, 0.9rem);
+  line-height: 1;
+}
+
+/* Nombre de la habilidad */
+.skill .sname {
+  color: #e0e4ec;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+/* Valor numérico de la habilidad */
+.skill .sval {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: clamp(0.7rem, 0.8vw, 0.9rem);
+  min-width: 18px;
+  text-align: center;
+  background: rgba(155, 108, 255, 0.12);
+  padding: 0 6px;
+  border-radius: 4px;
+}
+
+/* Cita */
+.quote {
+  font-size: clamp(0.55rem, 0.7vw, 0.75rem);
+  color: var(--accent);
+  font-style: italic;
+  margin: 0 0 4px 0;
+  padding: 2px 8px;
+  background: rgba(155, 108, 255, 0.06);
+  border-radius: 4px;
+  border-left: 2px solid var(--accent);
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Hitos */
+.milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 2px 0 4px 0;
+  flex-shrink: 0;
+}
+
+.milestone {
+  font-size: clamp(0.45rem, 0.5vw, 0.55rem);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+/* Complicación */
+.complication {
+  font-size: clamp(0.5rem, 0.55vw, 0.6rem);
+  color: #ff6b6b;
+  padding: 2px 8px;
+  background: rgba(255, 50, 50, 0.08);
+  border-radius: 4px;
+  border: 1px solid rgba(255, 50, 50, 0.1);
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+/* Para tablets */
+@media (min-width: 701px) and (max-width: 1024px) {
+  .strip.grid-4 { grid-template-columns: 1fr 1fr 1fr; }
+  .strip.grid-5 { grid-template-columns: 1fr 1fr 1fr; }
+  .strip.grid-6 { grid-template-columns: 1fr 1fr 1fr; }
+  .name {
+    font-size: clamp(0.7rem, 1.1vw, 1rem);
+  }
+  .skill .sname {
+    max-width: 35px;
+  }
+}
