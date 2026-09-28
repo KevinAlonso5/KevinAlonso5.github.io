@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea de tiempo · editor</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <div class="app-container">
+        <h1>📅 Línea de tiempo</h1>
+        <p class="subtitle">Crea, guarda y explora tus eventos sobre una línea tipo metro</p>
+
+        <div class="toolbar">
+            <button class="primary" id="createEventBtn">+ Crear evento</button>
+            <button id="toggleOrientationBtn">🔄 Cambiar orientación</button>
+            <button id="saveJsonBtn">💾 Guardar JSON</button>
+            <label for="importJsonInput" class="file-input-label">📂 Importar JSON</label>
+            <input type="file" id="importJsonInput" accept=".json,application/json">
+            <button class="danger" id="clearAllBtn" style="margin-left: auto;">🗑️ Vaciar todo</button>
+        </div>
+
+        <div class="timeline-wrap vertical" id="timelineWrap">
+            <div class="timeline-line" id="timelineLine" style="display: none;"></div>
+            <div id="timelineContainer" class="timeline">
+                <!-- eventos generados por js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CREAR EVENTO -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <button class="modal-close" id="closeCreateModal">&times;</button>
+            <h2>Nuevo evento</h2>
+            <div class="modal-field">
+                <label for="eventDate">Fecha</label>
+                <input type="date" id="eventDate" required>
+            </div>
+            <div class="modal-field">
+                <label for="eventTitle">Título</label>
+                <input type="text" id="eventTitle" placeholder="Ej: Lanzamiento del proyecto" required>
+            </div>
+            <div class="modal-field">
+                <label for="eventDescription">Descripción</label>
+                <textarea id="eventDescription" placeholder="Describe lo sucedido..."></textarea>
+            </div>
+            <div class="modal-field">
+                <label for="eventImageUrl">URL de la foto (opcional)</label>
+                <input type="url" id="eventImageUrl" placeholder="https://...">
+                <img id="createImagePreview" class="modal-image-preview" style="display: none;" alt="Vista previa">
+            </div>
+            <div class="modal-actions">
+                <button id="cancelCreateBtn">Cancelar</button>
+                <button class="primary" id="saveEventBtn">Guardar evento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE EVENTO -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <button class="modal-close" id="closeDetailModal">&times;</button>
+            <h2 id="detailTitle"></h2>
+            <div class="detail-date" id="detailDate"></div>
+            <img id="detailImage" class="detail-image" style="display: none;" alt="Imagen del evento">
+            <div class="detail-description" id="detailDescription"></div>
+            <div class="modal-actions" style="margin-top: 2rem;">
+                <button class="danger" id="deleteEventBtn">Eliminar evento</button>
+                <button id="closeDetailBtn">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
