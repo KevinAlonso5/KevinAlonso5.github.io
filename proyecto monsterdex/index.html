@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bestiario MH · 5.5e</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="logo.png" alt="Monster Hunter Rol" class="topbar-logo" />
+    </div>
+    <div class="topbar-actions">
+      <button id="btnNew" class="btn primary">＋ Nuevo monstruo</button>
+      <button id="btnExportAll" class="btn">⬇ Exportar todo</button>
+      <label class="btn file-btn">⬆ Importar JSON
+        <input type="file" id="fileImport" accept="application/json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="filters">
+        <input type="text" id="searchName" placeholder="🔍 Nombre…" />
+        <div class="filter-row">
+          <input type="text" id="searchCRMin" placeholder="CR mín (ej. 1/2)" />
+          <input type="text" id="searchCRMax" placeholder="CR máx (ej. 5)" />
+        </div>
+        <select id="searchType">
+          <option value="">Todos los tipos</option>
+        </select>
+        <button id="btnClearFilters" class="btn small">Limpiar filtros</button>
+      </div>
+      <ul id="monsterList" class="monster-list"></ul>
+    </aside>
+
+    <section class="editor" id="editor">
+      <div id="emptyState" class="empty-state">
+        <p>Selecciona un monstruo o crea uno nuevo.</p>
+      </div>
+      <div id="monsterView" class="monster-view hidden"></div>
+      <form id="monsterForm" class="monster-form hidden"></form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
