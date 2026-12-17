@@ -414,6 +414,7 @@ function renderView(m) {
         <div class="actions-inline">
           <button class="btn primary" id="btnEdit">${ICONS.edit} Editar</button>
           <button class="btn" id="btnExportOneView">${ICONS.download} Exportar</button>
+          <button class="btn" id="btnExportPdfView">🖨 Exportar PDF</button>
         </div>
       </div>
     </div>
@@ -463,6 +464,7 @@ function renderView(m) {
   $("#btnExportOneView").addEventListener("click", () => {
     downloadJSON({ version: 1, type: "monster", data: m }, `${slug(m.name)}.json`);
   });
+  $("#btnExportPdfView")?.addEventListener("click", exportToPDF);
 }
 
 /* ============================================================
@@ -921,6 +923,51 @@ function downloadJSON(obj, filename) {
   URL.revokeObjectURL(url);
 }
 
+/* ---------- Exportar a PDF (maquetado A4) ---------- */
+function exportToPDF() {
+  const m = monsters.find(x => x.id === currentId);
+  if (!m) {
+    toast("Selecciona un monstruo primero");
+    return;
+  }
+
+  // Asegurar que hay vista renderizada
+  if (editMode) {
+    editMode = false;
+    renderPanel();
+  }
+
+  const viewEl = document.getElementById("monsterView");
+  if (!viewEl) return;
+
+  // Crear área de impresión
+  let area = document.getElementById("printArea");
+  if (area) area.remove();
+  area = document.createElement("div");
+  area.id = "printArea";
+
+  // Clonar la ficha de vista
+  const clone = viewEl.cloneNode(true);
+  // Quitar botones de la cabecera clonada
+  clone.querySelectorAll(".actions-inline").forEach(el => el.remove());
+
+  // Construir la hoja
+  area.innerHTML = `
+    <div class="print-sheet">
+      <div class="print-header">
+        <div class="print-title">Bestiario Monster Hunter · 5.5e</div>
+        <div class="print-sub">Ficha de monstruo</div>
+      </div>
+      ${clone.outerHTML}
+    </div>
+  `;
+
+  document.body.appendChild(area);
+  window.print();
+  // Limpiar tras imprimir
+  setTimeout(() => area.remove(), 500);
+}
+
 /* ---------- Botones globales ---------- */
 $("#btnNew").addEventListener("click", () => {
   const m = emptyMonster();
@@ -969,6 +1016,8 @@ $("#fileImport").addEventListener("change", e => {
   };
   reader.readAsText(f);
 });
+
+$("#btnPrintPdf").addEventListener("click", exportToPDF);
 
 /* ---------- Arranque ---------- */
 loadFromStorage();
