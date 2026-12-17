@@ -106,6 +106,7 @@ function emptyMonster() {
     abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
     immunities: "",
     resistances: "",
+    weaknesses: "",
     senses: "",
     cr: "1",
     xp: 200,
@@ -126,7 +127,7 @@ function normalizeMonster(m) {
     if (m[k] === undefined) m[k] = base[k];
   }
   if (m.listImage === undefined) m.listImage = "";
-  if (m.resistances === undefined) m.resistances = "";
+  if (m.weaknesses === undefined) m.weaknesses = "";
   delete m.alignment;
   delete m.languages;
   if (!m.abilities) m.abilities = base.abilities;
@@ -430,6 +431,7 @@ function renderView(m) {
       <div class="view-stats">
         <div class="stat-row"><span class="stat-label">Inmunidades</span> <span class="stat-value">${escapeHtml(m.immunities || "—")}</span></div>
         ${m.resistances ? `<div class="stat-row"><span class="stat-label">Resistencias</span> <span class="stat-value">${escapeHtml(m.resistances)}</span></div>` : ""}
+        ${m.weaknesses ? `<div class="stat-row"><span class="stat-label">Debilidades</span> <span class="stat-value">${escapeHtml(m.weaknesses)}</span></div>` : ""}
         <div class="stat-row"><span class="stat-label">Sentidos</span> <span class="stat-value">${escapeHtml(m.senses || "—")}</span></div>
         <div class="stat-row"><span class="stat-label">Desafío</span> <span class="stat-value">${formatCR(m.cr)} (${m.xp} PX) · Competencia +${m.prof}</span></div>
       </div>
@@ -550,6 +552,7 @@ function buildForm(m) {
       <div class="form-grid" style="margin-top:12px;">
         ${field("Inmunidades", "immunities", m.immunities)}
         ${field("Resistencias", "resistances", m.resistances)}
+        ${field("Debilidades", "weaknesses", m.weaknesses)}
         ${field("Sentidos", "senses", m.senses)}
         <div class="field">
           <label>CR</label>

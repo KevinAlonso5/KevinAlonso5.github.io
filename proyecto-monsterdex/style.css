@@ -815,6 +815,9 @@ html, body {
   vertical-align: 1px;
 }
 
+.view-stats .stat-row:nth-child(3) .stat-label { color: var(--rust); }
+
+
 /* ============================================================
    EXPORTAR A PDF / IMPRESIÓN (versión compacta)
    ============================================================ */
