@@ -117,7 +117,8 @@ function emptyMonster() {
     legendaryActions: [],
     reactions: [],
     description: "",
-    materials: []
+    materials: [],
+    stlUrl: ""
   };
 }
 
@@ -160,6 +161,7 @@ function normalizeMonster(m) {
     if (mat.effectArmor === undefined) mat.effectArmor = "";
     if (mat.effectWeapon === undefined) mat.effectWeapon = "";
     if (mat.effectOther === undefined) mat.effectOther = "";
+      if (m.stlUrl === undefined) m.stlUrl = "";
   });
 }
 
@@ -415,7 +417,6 @@ function renderView(m) {
         <div class="actions-inline">
           <button class="btn primary" id="btnEdit">${ICONS.edit} Editar</button>
           <button class="btn" id="btnExportOneView">${ICONS.download} Exportar</button>
-          <button class="btn" id="btnExportPdfView">🖨 Exportar PDF</button>
         </div>
       </div>
     </div>
@@ -429,9 +430,9 @@ function renderView(m) {
       </div>
       <div class="view-abilities">${abilities}</div>
       <div class="view-stats">
-        <div class="stat-row"><span class="stat-label">Inmunidades</span> <span class="stat-value">${escapeHtml(m.immunities || "—")}</span></div>
-        ${m.resistances ? `<div class="stat-row"><span class="stat-label">Resistencias</span> <span class="stat-value">${escapeHtml(m.resistances)}</span></div>` : ""}
-        ${m.weaknesses ? `<div class="stat-row"><span class="stat-label">Debilidades</span> <span class="stat-value">${escapeHtml(m.weaknesses)}</span></div>` : ""}
+        <div class="stat-row"><span class="stat-label">Inmunidades</span> <span class="stat-value">${m.immunities ? renderElementChips(m.immunities) : "—"}</span></div>
+        ${m.resistances ? `<div class="stat-row"><span class="stat-label">Resistencias</span> <span class="stat-value">${renderElementChips(m.resistances)}</span></div>` : ""}
+        ${m.weaknesses ? `<div class="stat-row stat-row-weak"><span class="stat-label">Debilidades</span> <span class="stat-value">${renderElementChips(m.weaknesses)}</span></div>` : ""}
         <div class="stat-row"><span class="stat-label">Sentidos</span> <span class="stat-value">${escapeHtml(m.senses || "—")}</span></div>
         <div class="stat-row"><span class="stat-label">Desafío</span> <span class="stat-value">${formatCR(m.cr)} (${m.xp} PX) · Competencia +${m.prof}</span></div>
       </div>
@@ -460,15 +461,21 @@ function renderView(m) {
       <h3>${ICONS.materials} Tabla de materiales</h3>
       ${materialsHtml}
     </div>
+
+    ${m.stlUrl ? `
+      <div class="view-block">
+        <h3>${ICONS.materials} Modelo 3D / STL</h3>
+        <a class="stl-link" href="${escapeAttr(m.stlUrl)}" target="_blank" rel="noopener">
+          ${ICONS.download} Abrir enlace STL
+        </a>
+      </div>` : ""}
   `;
 
   $("#btnEdit").addEventListener("click", () => { editMode = true; renderPanel(); });
   $("#btnExportOneView").addEventListener("click", () => {
     downloadJSON({ version: 1, type: "monster", data: m }, `${slug(m.name)}.json`);
   });
-  $("#btnExportPdfView")?.addEventListener("click", exportToPDF);
 }
-
 /* ============================================================
    MODO EDICIÓN
    ============================================================ */
@@ -622,6 +629,12 @@ function buildForm(m) {
         </table>
       </div>
       <button type="button" class="add-btn" id="addMaterial" style="margin-top:8px;">＋ Añadir material</button>
+    </div>
+
+    <div class="form-section">
+      <h3>${ICONS.materials} Modelo 3D / STL</h3>
+      ${field("Enlace al STL", "stlUrl", m.stlUrl, "url")}
+      <small style="color:var(--ink-muted)">Opcional. Se mostrará como enlace al final de la ficha.</small>
     </div>
 
     <div class="form-actions">

@@ -1038,3 +1038,21 @@ html, body {
     margin-top: 0;
   }
 }
+
+/* Enlace STL en vista */
+.stl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: .95rem;
+  letter-spacing: .04em;
+  color: var(--forest-dark);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--forest);
+  padding-bottom: 1px;
+}
+.stl-link:hover {
+  color: var(--forest);
+  border-bottom-color: var(--forest);
+}
