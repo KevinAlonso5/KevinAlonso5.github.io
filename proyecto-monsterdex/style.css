@@ -302,7 +302,12 @@ html, body {
   gap: 6px;
 }
 .view-stats { display: grid; gap: 4px; font-size: 1.02rem; line-height: 1.4; }
-.view-stats .stat-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.view-stats .stat-row { 
+  display: flex;
+  flex-wrap: wrap; 
+  gap: 6px; 
+  align-items: center;
+}
 .view-stats .stat-label {
   font-weight: 700;
   color: var(--forest-dark);
@@ -855,7 +860,18 @@ html, body {
     position: relative;
   }
 
-  /* (sin ::before) */
+    #printArea .stat-value .el-chip {
+    font-size: .68rem;
+    padding: 0 4px 0 3px;
+    margin: 0 3px 1px 0;
+    gap: 2px;
+  }
+  #printArea .stat-value .el-svg {
+    width: 11px;
+    height: 11px;
+  }
+
+
 
   /* Cabecera fina */
   #printArea .print-header {
@@ -1055,4 +1071,114 @@ html, body {
 .stl-link:hover {
   color: var(--forest);
   border-bottom-color: var(--forest);
+}
+
+/* Chips de elementos: icono y texto en la misma línea y más pequeños */
+.stat-value .el-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px 0 4px;
+  margin: 0 4px 2px 0;
+  border: 1px solid rgba(120,95,45,.4);
+  border-radius: 20px;
+  background: rgba(255,253,245,.55);
+  font-family: var(--font-ui);
+  font-size: .78rem;
+  line-height: 1.15;
+  letter-spacing: .02em;
+  color: var(--ink);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.stat-value .el-svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.stat-value .el-name {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.view-stats .stat-row-weak .stat-label {
+  color: var(--rust);
+}
+
+/* Botón subir arriba */
+.scroll-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, var(--forest), var(--forest-dark));
+  color: #f4edda;
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.5);
+  z-index: 50;
+  transition: opacity .15s, transform .15s;
+}
+.scroll-top-btn:hover {
+  background: linear-gradient(180deg, #2a7449, #1a4c30);
+  transform: translateY(-2px);
+}
+.scroll-top-btn.visible {
+  display: flex;
+}
+
+/* Filtro checkbox */
+.filter-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: .82rem;
+  color: var(--ui-text);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+.filter-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--gold);
+  border-radius: 3px;
+  background: #131915;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  margin: 0;
+  transition: background .15s, border-color .15s;
+}
+.filter-check input[type="checkbox"]::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: transform .12s ease-in-out;
+  background: var(--gold-soft);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+.filter-check input[type="checkbox"]:checked {
+  background: var(--forest);
+  border-color: var(--gold-soft);
+}
+.filter-check input[type="checkbox"]:checked::before {
+  transform: scale(1);
 }

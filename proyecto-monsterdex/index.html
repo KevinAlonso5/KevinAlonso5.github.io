@@ -20,6 +20,7 @@
       <label class="btn file-btn">⬆ Importar JSON
         <input type="file" id="fileImport" accept="application/json" hidden />
       </label>
+      <button id="btnDeleteAll" class="btn danger">🗑 Borrar todo</button>
     </div>
   </header>
 
@@ -34,6 +35,10 @@
         <select id="searchType">
           <option value="">Todos los tipos</option>
         </select>
+        <label class="filter-check">
+          <input type="checkbox" id="searchOnlySTL" />
+          <span>Solo con STL</span>
+        </label>
         <button id="btnClearFilters" class="btn small">Limpiar filtros</button>
       </div>
       <ul id="monsterList" class="monster-list"></ul>
@@ -47,6 +52,10 @@
       <form id="monsterForm" class="monster-form hidden"></form>
     </section>
   </main>
+
+  <button id="btnScrollTop" class="scroll-top-btn" title="Subir arriba" aria-label="Subir arriba">
+    ↑
+  </button>
 
   <script src="script.js"></script>
 </body>

@@ -1,10 +1,5 @@
 /* ============================================================
    Bestiario MH 5.5e — lógica de la app
-   - Modos vista / edición
-   - CR fraccionario (0, 1/8, 1/4, 1/2, enteros)
-   - Acciones con dos tipos: acción simple o ataque estructurado
-   - Ataque en vista: tarjeta con barra de tributos
-   - Materiales: efectos independientes para armadura, arma y otros
    ============================================================ */
 
 const STORAGE_KEY = "mh_bestiary_v1";
@@ -13,6 +8,7 @@ let monsters = [];
 let currentId = null;
 let editMode = false;
 
+/* ---------- Utilidades básicas ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const uid = () => "m_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -56,7 +52,7 @@ function formatCR(v) {
   return String(n);
 }
 function crOptions() {
-  return ["0", "1/8", "1/4", "1/2", ...Array.from({length: 30}, (_, i) => String(i + 1))];
+  return ["0", "1/8", "1/4", "1/2", ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 }
 
 /* ---------- Iconos SVG ---------- */
@@ -75,8 +71,55 @@ const ICONS = {
   cancel: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z"/></svg>',
   trash: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Zm3-9h2v8H9Zm4 0h2v8h-2Zm2.5-6-1-1h-5l-1 1H5v2h14V4Z"/></svg>',
   download: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5v2Zm7-18v10.6l3.3-3.3 1.4 1.4L12 17.8l-4.7-7.1 1.4-1.4L11 14.6V2h1Z"/></svg>',
-  img: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z"/></svg>'
+  img: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z"/></svg>',
+  cube: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3ZM5 9.4l6 3.3v6.6l-6-3.3V9.4Zm8 9.9v-6.6l6-3.3v6.6l-6 3.3Z"/></svg>'
 };
+
+/* ---------- Iconos SVG de elementos ---------- */
+const ELEMENT_SVG = {
+  fuego: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-1 .5-2 1-2.5C8 10 7 11 7 13a5 5 0 0 0 10 0c0-2-1-3.5-2-5-1 1-1.5 2-1.5 3C13 9 12 5 12 2Z"/></svg>',
+  agua: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Zm0 17a3 3 0 0 0 3-3c0-1.5-1.5-3.5-3-5.5C10.5 12.5 9 14.5 9 16a3 3 0 0 0 3 3Z"/></svg>',
+  rayo: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
+  hielo: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2h2v4.2l2.4-1.4 1 1.7L12 9l-4.4-2.5 1-1.7L11 6.2V2Zm0 20v-4.2l-2.4 1.4-1-1.7L12 15l4.4 2.5-1 1.7L13 17.8V22h-2ZM2 11h4.2l-1.4-2.4 1.7-1L9 12l-2.5 4.4-1.7-1L6.2 13H2v-2Zm20 0h-4.2l1.4-2.4-1.7-1L15 12l2.5 4.4 1.7-1-1.4-2.4H22v-2Z"/></svg>',
+  dragon: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M3 14c3 0 5-2 6-5 1 3 3 5 6 5 2 0 4-1 6-2-1 4-4 7-9 7-4 0-7-2-9-5Zm14-9 3 1-1 3-2-2-1 3-2-2 1-4 2 1Z"/></svg>',
+  veneno: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c2 3 5 5 5 9a5 5 0 1 1-10 0c0-4 3-6 5-9Zm-2 16h4v2a2 2 0 0 1-4 0v-2Z"/></svg>',
+  sueno: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M13 3a8 8 0 1 0 8 8 6 6 0 0 1-8-8Zm-3 5h6v2H10V8Z"/></svg>',
+  paralisis: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h2v6H7V3Zm8 0h2v6h-2V3ZM5 11h14v2H5v-2Zm2 4h2v6H7v-6Zm8 0h2v6h-2v-6Z"/></svg>',
+  aturdimiento: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Zm0 4 2 4h4l-3 2 1 4-4-2-4 2 1-4-3-2h4l2-4Z"/></svg>',
+  explosion: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 2 5 4-2-2 4 6 3-6 2 2 4-4-2-2 5-2-5-4 2 2-4-6-2 6-3-2-4 4 2 2-5Z"/></svg>',
+  plaga: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 3 4 4 4 8a4 4 0 0 1-8 0c0-4 3-5 4-8Zm-6 10 4 2-4 2v-4Zm12 0v4l-4-2 4-2Z"/></svg>',
+  default: '<svg class="el-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 15h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+
+function normalizeElementKey(s) {
+  return String(s || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "_");
+}
+
+function renderElementChips(text) {
+  const raw = String(text || "").trim();
+  if (!raw) return "—";
+  const parts = raw.split(/[,;\/]+/).map(p => p.trim()).filter(Boolean);
+  if (!parts.length) return "—";
+
+  const aliases = {
+    "fuego_plaga": "plaga",
+    "draconico": "dragon",
+    "dragonico": "dragon",
+    "electrico": "rayo"
+  };
+
+  return parts.map(part => {
+    const key = normalizeElementKey(part);
+    const k = aliases[key] || key;
+    const svg = ELEMENT_SVG[k] || ELEMENT_SVG.default;
+    return `<span class="el-chip">${svg}<span class="el-name">${escapeHtml(part)}</span></span>`;
+  }).join("");
+}
 
 /* ---------- Persistencia ---------- */
 function loadFromStorage() {
@@ -128,27 +171,32 @@ function normalizeMonster(m) {
     if (m[k] === undefined) m[k] = base[k];
   }
   if (m.listImage === undefined) m.listImage = "";
+  if (m.resistances === undefined) m.resistances = "";
   if (m.weaknesses === undefined) m.weaknesses = "";
+  if (m.stlUrl === undefined) m.stlUrl = "";
   delete m.alignment;
   delete m.languages;
+
   if (!m.abilities) m.abilities = base.abilities;
   if (!m.ac) m.ac = base.ac;
   if (!m.hp) m.hp = base.hp;
   if (!m.speed) m.speed = base.speed;
+
   if (!Array.isArray(m.traits)) m.traits = [];
   if (!Array.isArray(m.actions)) m.actions = [];
   if (!Array.isArray(m.bonusActions)) m.bonusActions = [];
   if (!Array.isArray(m.legendaryActions)) m.legendaryActions = [];
   if (!Array.isArray(m.reactions)) m.reactions = [];
   if (!Array.isArray(m.materials)) m.materials = [];
+
   m.actions = m.actions.map(a => normalizeAction(a));
   m.bonusActions = m.bonusActions.map(a => normalizeAction(a));
   m.legendaryActions = m.legendaryActions.map(a => normalizeAction(a));
   m.reactions = m.reactions.map(a => normalizeAction(a));
+
   m.materials.forEach(mat => {
     if (!mat.id) mat.id = uid();
     if (!mat.slots) mat.slots = { armor: false, weapon: false, other: false };
-    // Migración desde formato antiguo (effect + effectType)
     if (mat.effect !== undefined || mat.effectType !== undefined) {
       const oldEffect = mat.effect || "";
       const oldType = mat.effectType || "none";
@@ -161,7 +209,6 @@ function normalizeMonster(m) {
     if (mat.effectArmor === undefined) mat.effectArmor = "";
     if (mat.effectWeapon === undefined) mat.effectWeapon = "";
     if (mat.effectOther === undefined) mat.effectOther = "";
-      if (m.stlUrl === undefined) m.stlUrl = "";
   });
 }
 
@@ -180,7 +227,7 @@ function normalizeAction(a) {
   return out;
 }
 
-/* ---------- Datalist tipos ---------- */
+/* ---------- Datalist de tipos ---------- */
 function renderTypeDatalist() {
   let dl = document.getElementById("typeDatalist");
   if (!dl) {
@@ -197,6 +244,7 @@ const searchName = $("#searchName");
 const searchCRMin = $("#searchCRMin");
 const searchCRMax = $("#searchCRMax");
 const searchType = $("#searchType");
+const searchOnlySTL = $("#searchOnlySTL");
 const monsterList = $("#monsterList");
 
 function renderTypeFilter() {
@@ -216,12 +264,15 @@ function getFiltered() {
   const crMin = parseCR(searchCRMin.value);
   const crMax = parseCR(searchCRMax.value);
   const type = searchType.value;
+  const onlySTL = searchOnlySTL ? searchOnlySTL.checked : false;
+
   return monsters.filter(m => {
     if (name && !(m.name || "").toLowerCase().includes(name)) return false;
     const crVal = parseCR(m.cr);
     if (!isNaN(crMin) && (isNaN(crVal) || crVal < crMin)) return false;
     if (!isNaN(crMax) && (isNaN(crVal) || crVal > crMax)) return false;
     if (type && m.type !== type) return false;
+    if (onlySTL && !(m.stlUrl || "").trim()) return false;
     return true;
   });
 }
@@ -261,11 +312,14 @@ function renderList() {
 [searchName, searchCRMin, searchCRMax, searchType].forEach(el => {
   el.addEventListener("input", renderList);
 });
+if (searchOnlySTL) searchOnlySTL.addEventListener("change", renderList);
+
 $("#btnClearFilters").addEventListener("click", () => {
   searchName.value = "";
   searchCRMin.value = "";
   searchCRMax.value = "";
   searchType.value = "";
+  if (searchOnlySTL) searchOnlySTL.checked = false;
   renderList();
 });
 
@@ -464,7 +518,7 @@ function renderView(m) {
 
     ${m.stlUrl ? `
       <div class="view-block">
-        <h3>${ICONS.materials} Modelo 3D / STL</h3>
+        <h3>${ICONS.cube} Modelo 3D / STL</h3>
         <a class="stl-link" href="${escapeAttr(m.stlUrl)}" target="_blank" rel="noopener">
           ${ICONS.download} Abrir enlace STL
         </a>
@@ -476,6 +530,7 @@ function renderView(m) {
     downloadJSON({ version: 1, type: "monster", data: m }, `${slug(m.name)}.json`);
   });
 }
+
 /* ============================================================
    MODO EDICIÓN
    ============================================================ */
@@ -632,7 +687,7 @@ function buildForm(m) {
     </div>
 
     <div class="form-section">
-      <h3>${ICONS.materials} Modelo 3D / STL</h3>
+      <h3>${ICONS.cube} Modelo 3D / STL</h3>
       ${field("Enlace al STL", "stlUrl", m.stlUrl, "url")}
       <small style="color:var(--ink-muted)">Opcional. Se mostrará como enlace al final de la ficha.</small>
     </div>
@@ -947,7 +1002,6 @@ function exportToPDF() {
     return;
   }
 
-  // Asegurar que hay vista renderizada
   if (editMode) {
     editMode = false;
     renderPanel();
@@ -956,18 +1010,14 @@ function exportToPDF() {
   const viewEl = document.getElementById("monsterView");
   if (!viewEl) return;
 
-  // Crear área de impresión
   let area = document.getElementById("printArea");
   if (area) area.remove();
   area = document.createElement("div");
   area.id = "printArea";
 
-  // Clonar la ficha de vista
   const clone = viewEl.cloneNode(true);
-  // Quitar botones de la cabecera clonada
   clone.querySelectorAll(".actions-inline").forEach(el => el.remove());
 
-  // Construir la hoja
   area.innerHTML = `
     <div class="print-sheet">
       <div class="print-header">
@@ -980,7 +1030,6 @@ function exportToPDF() {
 
   document.body.appendChild(area);
   window.print();
-  // Limpiar tras imprimir
   setTimeout(() => area.remove(), 500);
 }
 
@@ -1033,7 +1082,42 @@ $("#fileImport").addEventListener("change", e => {
   reader.readAsText(f);
 });
 
-$("#btnPrintPdf").addEventListener("click", exportToPDF);
+$("#btnDeleteAll").addEventListener("click", () => {
+  if (!monsters.length) {
+    toast("No hay monstruos que borrar");
+    return;
+  }
+  const ok = confirm(`¿Seguro que quieres borrar TODOS los monstruos (${monsters.length})? Esta acción no se puede deshacer.`);
+  if (!ok) return;
+  const ok2 = confirm("Confirma de nuevo: se eliminará todo el bestiario guardado.");
+  if (!ok2) return;
+
+  monsters = [];
+  currentId = null;
+  editMode = false;
+  saveToStorage();
+  renderList();
+  renderPanel();
+  toast("Bestiario vaciado");
+});
+
+const btnPrintPdf = document.getElementById("btnPrintPdf");
+if (btnPrintPdf) btnPrintPdf.addEventListener("click", exportToPDF);
+
+/* ---------- Botón subir arriba ---------- */
+const btnScrollTop = document.getElementById("btnScrollTop");
+if (btnScrollTop) {
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 300) {
+      btnScrollTop.classList.add("visible");
+    } else {
+      btnScrollTop.classList.remove("visible");
+    }
+  });
+  btnScrollTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
 
 /* ---------- Arranque ---------- */
 loadFromStorage();
