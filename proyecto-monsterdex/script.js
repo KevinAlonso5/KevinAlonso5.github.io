@@ -1,5 +1,5 @@
 /* ============================================================
-   Bestiario MH 5.5e — lógica de la app
+   Bestiario MH 5.5e — lógica completa y corregida
    ============================================================ */
 
 const STORAGE_KEY = "mh_bestiary_v1";
@@ -8,10 +8,11 @@ let monsters = [];
 let currentId = null;
 let editMode = false;
 
-/* ---------- Utilidades básicas ---------- */
+/* ---------- Utilidades ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const uid = () => "m_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
 
 function toast(msg) {
   const t = document.createElement("div");
@@ -55,7 +56,7 @@ function crOptions() {
   return ["0", "1/8", "1/4", "1/2", ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 }
 
-/* ---------- Iconos SVG ---------- */
+/* ---------- Iconos ---------- */
 const ICONS = {
   stats: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 19h4V5H4v14Zm6 0h4V9h-4v10Zm6 0h4V3h-4v16Z"/></svg>',
   abilities: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm-1-13h2v6h-2Zm0 8h2v2h-2Z"/></svg>',
@@ -75,7 +76,7 @@ const ICONS = {
   cube: '<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3ZM5 9.4l6 3.3v6.6l-6-3.3V9.4Zm8 9.9v-6.6l6-3.3v6.6l-6 3.3Z"/></svg>'
 };
 
-/* ---------- Iconos SVG de elementos ---------- */
+/* ---------- Iconos de elementos ---------- */
 const ELEMENT_SVG = {
   fuego: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-1 .5-2 1-2.5C8 10 7 11 7 13a5 5 0 0 0 10 0c0-2-1-3.5-2-5-1 1-1.5 2-1.5 3C13 9 12 5 12 2Z"/></svg>',
   agua: '<svg class="el-svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11Zm0 17a3 3 0 0 0 3-3c0-1.5-1.5-3.5-3-5.5C10.5 12.5 9 14.5 9 16a3 3 0 0 0 3 3Z"/></svg>',
@@ -125,10 +126,17 @@ function renderElementChips(text) {
 function loadFromStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) monsters = JSON.parse(raw);
-  } catch (e) { console.warn("Error cargando storage", e); }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        monsters = parsed.map(m => normalizeMonster(deepClone(m)));
+      }
+    }
+  } catch (e) {
+    console.warn("Error cargando storage", e);
+    monsters = [];
+  }
   if (!Array.isArray(monsters)) monsters = [];
-  monsters.forEach(normalizeMonster);
   saveToStorage();
 }
 function saveToStorage() {
@@ -167,67 +175,76 @@ function emptyMonster() {
 
 function normalizeMonster(m) {
   const base = emptyMonster();
+  const out = { ...base };
+
   for (const k of Object.keys(base)) {
-    if (m[k] === undefined) m[k] = base[k];
+    if (k === "ac" || k === "hp" || k === "speed" || k === "abilities") continue;
+    if (k === "traits" || k === "actions" || k === "bonusActions" ||
+        k === "legendaryActions" || k === "reactions" || k === "materials") continue;
+    if (m && m[k] !== undefined) out[k] = m[k];
   }
-  if (m.listImage === undefined) m.listImage = "";
-  if (m.resistances === undefined) m.resistances = "";
-  if (m.weaknesses === undefined) m.weaknesses = "";
-  if (m.stlUrl === undefined) m.stlUrl = "";
-  delete m.alignment;
-  delete m.languages;
 
-  if (!m.abilities) m.abilities = base.abilities;
-  if (!m.ac) m.ac = base.ac;
-  if (!m.hp) m.hp = base.hp;
-  if (!m.speed) m.speed = base.speed;
+  out.ac = { ...base.ac, ...((m && m.ac) || {}) };
+  out.hp = { ...base.hp, ...((m && m.hp) || {}) };
+  out.speed = { ...base.speed, ...((m && m.speed) || {}) };
+  out.abilities = { ...base.abilities, ...((m && m.abilities) || {}) };
 
-  if (!Array.isArray(m.traits)) m.traits = [];
-  if (!Array.isArray(m.actions)) m.actions = [];
-  if (!Array.isArray(m.bonusActions)) m.bonusActions = [];
-  if (!Array.isArray(m.legendaryActions)) m.legendaryActions = [];
-  if (!Array.isArray(m.reactions)) m.reactions = [];
-  if (!Array.isArray(m.materials)) m.materials = [];
+  if (out.listImage === undefined) out.listImage = "";
+  if (out.resistances === undefined) out.resistances = "";
+  if (out.weaknesses === undefined) out.weaknesses = "";
+  if (out.stlUrl === undefined) out.stlUrl = "";
 
-  m.actions = m.actions.map(a => normalizeAction(a));
-  m.bonusActions = m.bonusActions.map(a => normalizeAction(a));
-  m.legendaryActions = m.legendaryActions.map(a => normalizeAction(a));
-  m.reactions = m.reactions.map(a => normalizeAction(a));
+  out.traits = Array.isArray(m && m.traits) ? m.traits.map(t => ({ ...t })) : [];
+  out.actions = Array.isArray(m && m.actions) ? m.actions.map(a => normalizeAction(a)) : [];
+  out.bonusActions = Array.isArray(m && m.bonusActions) ? m.bonusActions.map(a => normalizeAction(a)) : [];
+  out.legendaryActions = Array.isArray(m && m.legendaryActions) ? m.legendaryActions.map(a => normalizeAction(a)) : [];
+  out.reactions = Array.isArray(m && m.reactions) ? m.reactions.map(a => normalizeAction(a)) : [];
 
-  m.materials.forEach(mat => {
-    if (!mat.id) mat.id = uid();
-    if (!mat.slots) mat.slots = { armor: false, weapon: false, other: false };
-    if (mat.effect !== undefined || mat.effectType !== undefined) {
-      const oldEffect = mat.effect || "";
-      const oldType = mat.effectType || "none";
-      if (mat.effectArmor === undefined) mat.effectArmor = oldType === "armor" ? oldEffect : "";
-      if (mat.effectWeapon === undefined) mat.effectWeapon = oldType === "weapon" ? oldEffect : "";
-      if (mat.effectOther === undefined) mat.effectOther = oldType === "other" ? oldEffect : "";
-      delete mat.effect;
-      delete mat.effectType;
-    }
-    if (mat.effectArmor === undefined) mat.effectArmor = "";
-    if (mat.effectWeapon === undefined) mat.effectWeapon = "";
-    if (mat.effectOther === undefined) mat.effectOther = "";
-  });
+  out.materials = Array.isArray(m && m.materials)
+    ? m.materials.map(mat => {
+        const nm = { ...mat };
+        nm.id = nm.id || uid();
+        nm.slots = nm.slots ? { ...nm.slots } : { armor: false, weapon: false, other: false };
+        if (nm.effect !== undefined || nm.effectType !== undefined) {
+          const oldEffect = nm.effect || "";
+          const oldType = nm.effectType || "none";
+          if (nm.effectArmor === undefined) nm.effectArmor = oldType === "armor" ? oldEffect : "";
+          if (nm.effectWeapon === undefined) nm.effectWeapon = oldType === "weapon" ? oldEffect : "";
+          if (nm.effectOther === undefined) nm.effectOther = oldType === "other" ? oldEffect : "";
+          delete nm.effect;
+          delete nm.effectType;
+        }
+        if (nm.effectArmor === undefined) nm.effectArmor = "";
+        if (nm.effectWeapon === undefined) nm.effectWeapon = "";
+        if (nm.effectOther === undefined) nm.effectOther = "";
+        return nm;
+      })
+    : [];
+
+  delete out.alignment;
+  delete out.languages;
+
+  return out;
 }
 
 function normalizeAction(a) {
   if (!a) return { type: "action", name: "", desc: "" };
-  const out = { ...a };
-  out.type = out.type === "attack" ? "attack" : "action";
-  out.name = out.name || "";
-  out.desc = out.desc || "";
+  const out = {
+    type: a.type === "attack" ? "attack" : "action",
+    name: a.name || "",
+    desc: a.desc || ""
+  };
+  if (a.cost !== undefined) out.cost = a.cost;
   if (out.type === "attack") {
-    out.hitBonus = out.hitBonus ?? "";
-    out.damage = out.damage ?? "";
-    out.reach = out.reach ?? "";
-    out.attackType = out.attackType ?? "Ataque cuerpo a cuerpo con arma";
+    out.hitBonus = a.hitBonus ?? "";
+    out.damage = a.damage ?? "";
+    out.reach = a.reach ?? "";
+    out.attackType = a.attackType ?? "Ataque cuerpo a cuerpo con arma";
   }
   return out;
 }
 
-/* ---------- Datalist de tipos ---------- */
+/* ---------- Datalist tipos ---------- */
 function renderTypeDatalist() {
   let dl = document.getElementById("typeDatalist");
   if (!dl) {
@@ -471,6 +488,7 @@ function renderView(m) {
         <div class="actions-inline">
           <button class="btn primary" id="btnEdit">${ICONS.edit} Editar</button>
           <button class="btn" id="btnExportOneView">${ICONS.download} Exportar</button>
+          <button class="btn" id="btnFieldGuideView">🧭 Guía de campo</button>
         </div>
       </div>
     </div>
@@ -527,8 +545,9 @@ function renderView(m) {
 
   $("#btnEdit").addEventListener("click", () => { editMode = true; renderPanel(); });
   $("#btnExportOneView").addEventListener("click", () => {
-    downloadJSON({ version: 1, type: "monster", data: m }, `${slug(m.name)}.json`);
+    downloadJSON({ version: 1, type: "monster", data: deepClone(m) }, `${slug(m.name)}.json`);
   });
+  $("#btnFieldGuideView")?.addEventListener("click", exportFieldGuidePDF);
 }
 
 /* ============================================================
@@ -957,7 +976,7 @@ function bindFormEvents(m) {
   });
 
   document.getElementById("btnExportOne").addEventListener("click", () => {
-    downloadJSON({ version: 1, type: "monster", data: m }, `${slug(m.name)}.json`);
+    downloadJSON({ version: 1, type: "monster", data: deepClone(m) }, `${slug(m.name)}.json`);
   });
 }
 
@@ -994,19 +1013,11 @@ function downloadJSON(obj, filename) {
   URL.revokeObjectURL(url);
 }
 
-/* ---------- Exportar a PDF (maquetado A4) ---------- */
+/* ---------- Exportar a PDF (ficha completa) ---------- */
 function exportToPDF() {
   const m = monsters.find(x => x.id === currentId);
-  if (!m) {
-    toast("Selecciona un monstruo primero");
-    return;
-  }
-
-  if (editMode) {
-    editMode = false;
-    renderPanel();
-  }
-
+  if (!m) { toast("Selecciona un monstruo primero"); return; }
+  if (editMode) { editMode = false; renderPanel(); }
   const viewEl = document.getElementById("monsterView");
   if (!viewEl) return;
 
@@ -1033,6 +1044,126 @@ function exportToPDF() {
   setTimeout(() => area.remove(), 500);
 }
 
+/* ---------- Guía de campo (PDF narrativo) ---------- */
+function exportFieldGuidePDF() {
+  const m = monsters.find(x => x.id === currentId);
+  if (!m) {
+    toast("Selecciona un monstruo primero");
+    return;
+  }
+
+  const elemLine = (label, text) => {
+    if (!text || !String(text).trim()) return "";
+    return `
+      <div class="fg-row">
+        <span class="fg-label">${label}</span>
+        <span class="fg-value">${renderElementChips(text)}</span>
+      </div>`;
+  };
+
+  const renderNameList = (arr) => {
+    if (!arr || !arr.length) return "";
+    const items = arr
+      .map(e => (e && e.name ? String(e.name).trim() : ""))
+      .filter(Boolean);
+    if (!items.length) return "";
+    return `<ul class="fg-name-list">${items.map(n => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`;
+  };
+
+  const traitsHtml = renderNameList(m.traits);
+  const actionsHtml = renderNameList(m.actions);
+  const bonusHtml = renderNameList(m.bonusActions);
+  const reactionsHtml = renderNameList(m.reactions);
+  const legHtml = renderNameList(m.legendaryActions);
+
+  const materialsHtml = m.materials.length
+    ? `
+      <ul class="fg-material-list">
+        ${m.materials.map(mat => {
+          const slots = [];
+          if (mat.slots.armor) slots.push("armadura");
+          if (mat.slots.weapon) slots.push("arma");
+          if (mat.slots.other) slots.push("otros usos");
+          const where = slots.length ? ` — ${slots.join(", ")}` : "";
+          return `<li><strong>${escapeHtml(mat.name || "Material")}</strong>${escapeHtml(where)}</li>`;
+        }).join("")}
+      </ul>`
+    : "";
+
+  const hasCombatInfo = traitsHtml || actionsHtml || bonusHtml || reactionsHtml || legHtml;
+
+  const guideHtml = `
+    <div class="field-guide">
+      <div class="fg-header">
+        <div class="fg-header-left">
+          <div class="fg-kicker">Diario del cazador</div>
+          <h2 class="fg-title">${escapeHtml(m.name || "(sin nombre)")}</h2>
+          <div class="fg-subtitle">${escapeHtml(m.type || "")}</div>
+        </div>
+        ${m.image ? `<img class="fg-image" src="${escapeAttr(m.image)}" alt="" />` : ""}
+      </div>
+
+      ${m.description ? `
+        <div class="fg-section">
+          <h3>Notas de campo</h3>
+          <div class="fg-description">${escapeHtml(m.description)}</div>
+        </div>` : ""}
+
+      ${(m.weaknesses || m.resistances || m.immunities) ? `
+        <div class="fg-section">
+          <h3>Elementos y afinidades</h3>
+          ${elemLine("Debilidades", m.weaknesses)}
+          ${elemLine("Resistencias", m.resistances)}
+          ${elemLine("Inmunidades", m.immunities)}
+        </div>` : ""}
+
+      ${hasCombatInfo ? `
+        <div class="fg-section">
+          <h3>Comportamiento en combate</h3>
+          ${traitsHtml ? `<div class="fg-subblock"><h4>Rasgos observados</h4>${traitsHtml}</div>` : ""}
+          ${actionsHtml ? `<div class="fg-subblock"><h4>Ataques y maniobras</h4>${actionsHtml}</div>` : ""}
+          ${bonusHtml ? `<div class="fg-subblock"><h4>Movimientos adicionales</h4>${bonusHtml}</div>` : ""}
+          ${reactionsHtml ? `<div class="fg-subblock"><h4>Reacciones</h4>${reactionsHtml}</div>` : ""}
+          ${legHtml ? `<div class="fg-subblock"><h4>Acciones legendarias</h4>${legHtml}</div>` : ""}
+        </div>` : ""}
+
+      ${materialsHtml ? `
+        <div class="fg-section">
+          <h3>Materiales aprovechables</h3>
+          ${materialsHtml}
+        </div>` : ""}
+
+      ${m.stlUrl ? `
+        <div class="fg-section">
+          <h3>Modelo 3D</h3>
+          <a class="stl-link" href="${escapeAttr(m.stlUrl)}" target="_blank" rel="noopener">
+            Enlace al modelo STL
+          </a>
+        </div>` : ""}
+    </div>
+  `;
+
+  let area = document.getElementById("printArea");
+  if (area) area.remove();
+  area = document.createElement("div");
+  area.id = "printArea";
+  area.classList.add("field-guide-print");
+
+  area.innerHTML = `
+    <div class="print-sheet fg-sheet">
+      <div class="print-header">
+        <div class="print-title">Guía de campo · Monster Hunter 5.5e</div>
+        <div class="print-sub">Conocimiento de cazador</div>
+      </div>
+      ${guideHtml}
+    </div>
+  `;
+
+  document.body.appendChild(area);
+  window.print();
+  setTimeout(() => area.remove(), 500);
+}
+
 /* ---------- Botones globales ---------- */
 $("#btnNew").addEventListener("click", () => {
   const m = emptyMonster();
@@ -1046,7 +1177,7 @@ $("#btnNew").addEventListener("click", () => {
 });
 
 $("#btnExportAll").addEventListener("click", () => {
-  downloadJSON({ version: 1, type: "bestiary", data: monsters }, "bestiario-mh.json");
+  downloadJSON({ version: 1, type: "bestiary", data: deepClone(monsters) }, "bestiario-mh.json");
 });
 
 $("#fileImport").addEventListener("change", e => {
@@ -1064,12 +1195,12 @@ $("#fileImport").addEventListener("change", e => {
 
       if (!incoming.length) throw new Error("Formato no reconocido");
 
-      incoming.forEach(m => {
+      incoming.forEach(raw => {
+        const m = deepClone(raw);
         if (!m.id) m.id = uid();
         if (monsters.some(x => x.id === m.id)) m.id = uid();
-        normalizeMonster(m);
+        monsters.push(normalizeMonster(m));
       });
-      monsters.push(...incoming);
       saveToStorage();
       renderList();
       toast(`Importados ${incoming.length} monstruo(s)`);
@@ -1082,37 +1213,33 @@ $("#fileImport").addEventListener("change", e => {
   reader.readAsText(f);
 });
 
-$("#btnDeleteAll").addEventListener("click", () => {
-  if (!monsters.length) {
-    toast("No hay monstruos que borrar");
-    return;
-  }
-  const ok = confirm(`¿Seguro que quieres borrar TODOS los monstruos (${monsters.length})? Esta acción no se puede deshacer.`);
-  if (!ok) return;
-  const ok2 = confirm("Confirma de nuevo: se eliminará todo el bestiario guardado.");
-  if (!ok2) return;
-
-  monsters = [];
-  currentId = null;
-  editMode = false;
-  saveToStorage();
-  renderList();
-  renderPanel();
-  toast("Bestiario vaciado");
-});
-
 const btnPrintPdf = document.getElementById("btnPrintPdf");
 if (btnPrintPdf) btnPrintPdf.addEventListener("click", exportToPDF);
+
+const btnDeleteAll = document.getElementById("btnDeleteAll");
+if (btnDeleteAll) {
+  btnDeleteAll.addEventListener("click", () => {
+    if (!monsters.length) { toast("No hay monstruos que borrar"); return; }
+    const ok = confirm(`¿Seguro que quieres borrar TODOS los monstruos (${monsters.length})? Esta acción no se puede deshacer.`);
+    if (!ok) return;
+    const ok2 = confirm("Confirma de nuevo: se eliminará todo el bestiario guardado.");
+    if (!ok2) return;
+    monsters = [];
+    currentId = null;
+    editMode = false;
+    saveToStorage();
+    renderList();
+    renderPanel();
+    toast("Bestiario vaciado");
+  });
+}
 
 /* ---------- Botón subir arriba ---------- */
 const btnScrollTop = document.getElementById("btnScrollTop");
 if (btnScrollTop) {
   window.addEventListener("scroll", () => {
-    if (window.scrollY > 300) {
-      btnScrollTop.classList.add("visible");
-    } else {
-      btnScrollTop.classList.remove("visible");
-    }
+    if (window.scrollY > 300) btnScrollTop.classList.add("visible");
+    else btnScrollTop.classList.remove("visible");
   });
   btnScrollTop.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
