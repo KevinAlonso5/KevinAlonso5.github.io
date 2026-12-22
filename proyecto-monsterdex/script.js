@@ -299,6 +299,14 @@ function renderList() {
   renderTypeDatalist();
   const filtered = getFiltered();
   monsterList.innerHTML = "";
+  const countEl = document.getElementById("monsterCount");
+  if (countEl) {
+    const total = monsters.length;
+    const shown = filtered.length;
+    countEl.textContent = shown === total
+      ? `${total} criatura${total === 1 ? "" : "s"}`
+      : `${shown} de ${total} criaturas`;
+  }
   filtered.forEach(m => {
     const li = document.createElement("li");
     if (m.id === currentId) li.classList.add("active");
